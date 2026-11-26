@@ -1,31 +1,31 @@
- My system: BalikAral Cards: Spaced Repetition Flashcards
 Developer: Janessa Villarosa (BSIT-3C)
 
-                                                    The problem in my own words
-TCC students preparing for board and licensure exams still use paper flashcards. The problem is they repeat all their cards, even the ones they already know, so they waste a lot of review time. The cards they keep forgetting do not get extra practice. BalikAral Cards will fix this by scheduling each card — difficult cards will appear more often, while easy cards will appear less often.
+The problem in my own words
 
- Roles
-| Role | What they can do |
-| --- | --- |
-| Learner | Create, edit, delete and study their own decks and cards.
-Can make their own deck public so others can copy it. Can rate their answers during review. |
-| Admin | View all users, decks, and public decks. Can remove public decks that are reported or inappropriate. Cannot edit a learner's private decks. |
+TCC students who prepare for board and licensure exams review with paper flashcards. They spend the same time on cards they already know as on cards they keep forgetting, so review time is wasted. BalikAral Cards schedules every card by how well the learner remembers it, so hard cards come back soon and easy cards come back later.
 
- Resources (my database tables)
-| Resource | Fields |
-| --- | --- |
-| Users | id, name, email, password_hash, role, created_at |
-| Decks | id, user_id, title, description, is_public, created_at |
-| Cards | id, deck_id, front_text, back_text, next_review_date, interval_days, ease_factor, created_at |
-| Reviews | id, card_id, user_id, rating, reviewed_at |
+Roles
+Role	What they can do
+Learner	Log in, create, edit and delete their own decks, cards and reviews. Review the cards due today. Make a deck public, copy a public deck, and report a public deck.
+Admin	Log in, see reported public decks, and remove them. The admin cannot see or edit a learner's private decks, cards or reviews.
+Resources (my database tables)
+
+Resource	Fields
+users	id, username, full_name, password_hash, role (learner/admin), created_at
+decks	id, user_id, title, description, visibility (private/public), status (active/reported/removed), copied_from_id, created_at
+cards	id, deck_id, front, back, interval_days, next_review_date, created_at
+reviews	id, card_id, user_id, rating (again/hard/good/easy), previous_interval_days, previous_due_date, new_interval_days, next_review_date, reviewed_at
+deck_reports	id, deck_id, reporter_id, reason, created_at
 
 Key feature
-After a learner answers a card and rates it Again, Hard, Good, or Easy, the system computes the card's next review date. A forgotten card returns tomorrow, while an easy card waits longer each time. The review page then shows only cards that are due today. This has to be checked in PHP, not only in React, because a user can bypass the frontend and call the API directly — the server must be the one to decide the correct next date and to block reviews for cards that are not due yet.
+After a learner rates an answer Again, Hard, Good or Easy, the system computes the card's next review date: Again returns tomorrow, Hard grows a little, Good doubles the gap and Easy triples it, so easy cards wait longer each time. The review page only lists cards due today. This must be checked in PHP because React can be bypassed: anyone could send a request straight to the API to review a card that is not due, or to give a card a date they choose.
 
 Rules (who can do what)
-- A Learner can only view, edit, and delete their own decks and cards. They cannot access another learner's private decks.
-- A Learner can only review cards from their own decks or from decks they copied.
-- A Learner can make only their own deck public. They cannot publish someone else's deck.
-- An Admin can delete a public deck that is reported, but cannot edit or view private decks of learners.
-- Only a logged-in user can create a deck, card, or review. Guests cannot access the API without login.
-  
+1. A learner can only view, edit or delete their own decks, cards and reviews. Another learner's deck returns 403.
+2. Only public, active decks can be copied. A private deck returns 403, and a copy always starts as a private deck of the new owner.
+3. The admin can only remove public decks that are reported. Any other deck returns 409. A learner calling this returns 403.
+4. The rating must be again, hard, good or easy. Anything else returns 422.
+5. A card can only be reviewed when it is due today or overdue. A card due later returns 409, and the review list shows only due cards.
+6. The next review date is calculated by PHP, never sent by React: Again = tomorrow, Hard = interval x 1.2, Good = interval x 2, Easy = interval x 3.
+7. A learner can report a public deck of another learner once. Reporting your own deck returns 409, and reporting it twice returns 409.
+8. Every endpoint needs a login (401) and the right role (403). Passwords are stored hashed
