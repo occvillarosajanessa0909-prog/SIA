@@ -1,31 +1,43 @@
+My system: BalikAral Cards: Spaced Repetition Flashcards
+
 Developer: Janessa Villarosa (BSIT-3C)
 
 The problem in my own words
 
-TCC students who prepare for board and licensure exams review with paper flashcards. They spend the same time on cards they already know as on cards they keep forgetting, so review time is wasted. BalikAral Cards schedules every card by how well the learner remembers it, so hard cards come back soon and easy cards come back later.
+Students who prepare for quizzes and long exams often study everything in one sitting the night before, and within a week they forget most of it. Their paper notes never tell them what to review or when, so they have to relearn the same lessons before the finals. My system spreads each card's reviews across the days before the exam, so students review a little every day instead of cramming.
 
-Roles
+Roles:
 Role	What they can do
-Learner	Log in, create, edit and delete their own decks, cards and reviews. Review the cards due today. Make a deck public, copy a public deck, and report a public deck.
-Admin	Log in, see reported public decks, and remove them. The admin cannot see or edit a learner's private decks, cards or reviews.
+Student	Log in, create and manage their own sets and cards, set an exam date, study the cards due today and answer each as forgot, shaky or sure, see their review history, and add a copy of a teacher's class set to their own list.
+Teacher	Log in, create and manage class sets and their cards for the whole class. Cannot see or change a student's personal sets, cards or reviews.
+
 Resources (my database tables)
-
 Resource	Fields
-users	id, username, full_name, password_hash, role (learner/admin), created_at
-decks	id, user_id, title, description, visibility (private/public), status (active/reported/removed), copied_from_id, created_at
-cards	id, deck_id, front, back, interval_days, next_review_date, created_at
-reviews	id, card_id, user_id, rating (again/hard/good/easy), previous_interval_days, previous_due_date, new_interval_days, next_review_date, reviewed_at
-deck_reports	id, deck_id, reporter_id, reason, created_at
+users	id, username, full_name, password_hash, role (student/teacher), created_at
+sets	id, owner_id, title, exam_date, kind (personal/class), status (active/archived), copied_from_id, created_at
+cards	id, set_id, front, back, stage (0 to 5), times_reviewed, next_review_date, created_at
+reviews	id, card_id, student_id, answer (forgot/shaky/sure), was_new, from_stage, to_stage, previous_due_date, next_review_date, reviewed_on, reviewed_at
 
-Key feature
-After a learner rates an answer Again, Hard, Good or Easy, the system computes the card's next review date: Again returns tomorrow, Hard grows a little, Good doubles the gap and Easy triples it, so easy cards wait longer each time. The review page only lists cards due today. This must be checked in PHP because React can be bypassed: anyone could send a request straight to the API to review a card that is not due, or to give a card a date they choose.
+Key feature:
+When a student answers a card, PHP works out its next review date from the card's stage (a forgotten card returns tomorrow, a sure card waits longer each time) but never later than the set's exam date, and it blocks starting more than 10 new cards in one day. The study page lists only cards due today. This must be checked in PHP because anyone can skip the React page and send a request straight to the API to choose their own date or start 50 new cards at once.
 
-Rules (who can do what)
-1. A learner can only view, edit or delete their own decks, cards and reviews. Another learner's deck returns 403.
-2. Only public, active decks can be copied. A private deck returns 403, and a copy always starts as a private deck of the new owner.
-3. The admin can only remove public decks that are reported. Any other deck returns 409. A learner calling this returns 403.
-4. The rating must be again, hard, good or easy. Anything else returns 422.
-5. A card can only be reviewed when it is due today or overdue. A card due later returns 409, and the review list shows only due cards.
-6. The next review date is calculated by PHP, never sent by React: Again = tomorrow, Hard = interval x 1.2, Good = interval x 2, Easy = interval x 3.
-7. A learner can report a public deck of another learner once. Reporting your own deck returns 409, and reporting it twice returns 409.
-8. Every endpoint needs a login (401) and the right role (403). Passwords are stored hashed
+Rules: (who can do what)
+*A student can only view, edit or delete their own sets, cards and reviews. Touching another student's data gives 403.
+
+*Only a teacher can create class sets. A student trying this gets 403.
+
+*Class sets cannot be edited by students. A student can only add a copy to their own list (once), and the copied cards start new and due today.
+
+*A card must have a front and a back. An empty one gives 422.
+
+*The answer must be forgot, shaky or sure. Anything else gives 422.
+
+*The exam date must be a real date that is today or later. Anything else gives 422.
+
+*A card can only be studied when it is due today or overdue, and its set must be active. Otherwise it gives 409.
+
+*A student can start at most 10 new cards per day. The 11th new card gives 409.
+
+*The stage and the next review date are calculated by PHP, never sent by React. The date is never later than the exam date.
+
+*Every endpoint needs a login (401) and the correct role (403). Passwords are saved hashed, never as plain text.
