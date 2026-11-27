@@ -1,5 +1,4 @@
 # BalikAral Cards: Spaced Repetition Flashcards
-
 **Developer:** Janessa Villarosa (BSIT-3C) · **Users:** Learner, Admin  
 **Final pull request deadline:** Friday, December 4
 

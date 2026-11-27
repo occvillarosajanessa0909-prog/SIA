@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base}}/sets.php"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"Class Set\",\r
+
+    \  \"exam_date\": \"2020-01-01\"\r
+
+    }"
+order: 3000

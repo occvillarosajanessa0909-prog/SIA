@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base}}/login.php"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"action\": \"login\",\r
+
+    \  \"username\": \"teacher1\",\r
+
+    \  \"password\": \"password123\"\r
+
+    }"
+order: 1000
