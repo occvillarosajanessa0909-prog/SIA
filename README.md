@@ -32,4 +32,4 @@ When a student answers a card, PHP computes its next review date from the card's
 - A card can only be studied when it is due today or overdue, and its set must be active. Otherwise it gives 409.
 - A student can start at most 10 new cards per day. The 11th new card gives 409.
 - The stage and the next review date are calculated by PHP, never sent by React. The date is never later than the exam date.
-- Every endpoint needs a login (401) and the correct role (403). Passwords are saved hashed, never as plain text.
+- Every endpoint needs a login (401) and the correct role (403). Passwords are saved hashed, never as plain text."# SIA" 
